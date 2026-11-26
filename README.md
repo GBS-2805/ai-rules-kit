@@ -4,11 +4,20 @@ Rules for an AI coding chat, in plain Markdown, that work in any repo and any ag
 not make the code better; they make the agent predictable: it reads before writing, changes the
 smallest thing, proves it, and tells you what it did not check.
 
-**Current release: v0.2.3** —
-[`artifacts/kit/ai-rules-kit-v0.2.3.zip`](artifacts/kit/ai-rules-kit-v0.2.3.zip), 11 files,
-36,118 bytes, sha256 `01746b2f758d875f69ab76b1053107b1cbba547cfabdf61f9bc4be4670122ec1`.
+**[Download the latest release →](https://github.com/GBS-2805/ai-rules-kit/releases/latest)**
 
-Direct download (raw, the same bytes):
+That page is the link to hand out: `/releases/latest` always resolves to the newest release,
+and each release carries that version's archive as `ai-rules-kit-v<version>.zip`, so nothing
+here has to be edited to keep it pointing somewhere. Scripted:
+
+```sh
+gh release download --repo GBS-2805/ai-rules-kit --pattern '*.zip'
+```
+
+Current release: **v0.2.3** — 11 files, 36,118 bytes,
+sha256 `01746b2f758d875f69ab76b1053107b1cbba547cfabdf61f9bc4be4670122ec1`.
+
+The same bytes are committed in this repo too, at a path that carries the version:
 
 ```sh
 curl -fsSL -o ai-rules-kit.zip \
@@ -63,6 +72,7 @@ byte for byte. Nothing is hand-copied into the mirror.
 | `starter/drop-in/` | the handoff text, the pointer template, `ARCHIVE-VERSION` |
 | `scripts/build-kit-zip.mjs` | builds the archive; `--verify-published` checks a distributed copy |
 | `scripts/sync-from-archive.mjs` | the sync described above |
+| `.github/workflows/release.yml` | attaches the built zip to the GitHub release for a `v*` tag |
 | `artifacts/kit/` | one archive per version, so an older link keeps working |
 
 `VERSION` inside the archive is the kit's own version (0.2.0). The archive's version is
