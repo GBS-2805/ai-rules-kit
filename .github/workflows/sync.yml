@@ -1,0 +1,33 @@
+name: sync
+
+# The mirror holds no content of its own: this unpacks the archive the delivery site serves
+# for ARCHIVE-VERSION, rebuilds it here, and commits only when the rebuild is identical.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fill the repo from the published archive
+        run: node scripts/sync-from-archive.mjs
+      - name: Commit only what the rebuild proved
+        run: |
+          git config user.name "kit sync"
+          git config user.email "kit-sync@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "already in sync"
+            exit 0
+          fi
+          git commit -m "Sync the files the published archive builds from"
+          git push
