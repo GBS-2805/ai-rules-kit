@@ -1,0 +1,54 @@
+name: release
+
+# The kit is handed out as a link, and the one that never changes is /releases/latest. This
+# attaches the archive for a tag to that tag's release. Three ways in, because a tag can
+# arrive as a push or be made by publishing a release through the API: all of them end with
+# the same file on the same release.
+on:
+  push:
+    tags: ['v*']
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to attach the archive to (e.g. v0.2.3)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild what the tag ships
+        run: |
+          node scripts/build-kit-zip.mjs
+          # The asset has to be what this tag builds. A rebuild that moves a file means the
+          # tag and the committed archive disagree, and nothing should be published from it.
+          if [ -n "$(git status --porcelain -- starter artifacts scripts)" ]; then
+            git status --porcelain -- starter artifacts scripts
+            echo "the tag does not rebuild the committed archive"
+            exit 1
+          fi
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="artifacts/kit/ai-rules-kit-${TAG#v}.zip"
+          test -f "$file" || { echo "no archive for $TAG"; exit 1; }
+          # A tag push may arrive before any release exists; a release published from the API
+          # arrives with one. Either way this ends with the archive attached, and --clobber
+          # makes a re-run replace rather than fail.
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "AI rules kit ${TAG#v}" --notes "The AI rules kit, ${TAG#v}. Install: see README.md."
+          gh release upload "$TAG" "$file" --clobber
+          gh release view "$TAG" --json tagName,assets --jq '.tagName, (.assets[] | "\(.name) \(.size) bytes")'
