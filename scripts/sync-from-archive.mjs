@@ -10,10 +10,14 @@
   commits only on success, so a mirror commit is a claim that can be checked rather than a
   copy to be trusted.
 
+  starter/ is cleared first. The builder only reads the files it names, so a file the archive
+  drops would otherwise stay behind, the rebuild would still match, and the repo would keep
+  claiming a file no version ships — green, and wrong.
+
   A bump is one edit to ARCHIVE-VERSION (after the site serves the new version): the new zip
   lands beside the old ones, which is why the older links keep working.
 */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
@@ -32,6 +36,10 @@ const url = `${SITE}/files/ai-rules-kit-v${version}.zip`
 const response = await fetch(url, { cache: 'no-store' })
 if (!response.ok) throw new Error(`GET ${url} answered ${response.status}`)
 const published = Buffer.from(await response.arrayBuffer())
+
+// Clearing rather than overwriting is the difference between a mirror of the archive and a
+// pile of every file an archive ever shipped.
+rmSync(path.join(root, 'starter'), { recursive: true, force: true })
 
 // The archive is flat, because it is unzipped at a repo root. The builder reads its inputs
 // from starter/, so each entry is filed under the name the builder expects to find.
