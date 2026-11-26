@@ -5,16 +5,17 @@
     node scripts/build-kit-zip.mjs --verify-published [url] [--verify-mirror]
                                                      fetch the distributed copies and
                                                      compare them with the built bytes
+    bun run kit:release                               the above — run before handing out a link
 
-  The whole bump-and-release ritual — version, site copies, deploy, verify — is
-  docs/AI-RULES-KIT-RELEASE.md in the tree this repo mirrors.
+  The whole bump-and-release ritual — version, site copies list, deploy, verify — is
+  docs/AI-RULES-KIT-RELEASE.md.
 
   The site is the release gate. The GitHub mirror is checked only with --verify-mirror: it
   is a second copy of the same file, so a mirror that lags must not be able to veto a
   release the site channels already prove.
 
   Tracked inputs, all under starter/:
-    ai-rules/                the kit itself
+    ai-rules/                the kit itself, frozen while the pilot runs
     drop-in/ARCHIVE-VERSION  this archive's version — the only place it is written
     drop-in/HANDOFF.md       the installer's instructions, {{VERSION}} substituted in
     drop-in/AGENTS.template.md  the pointer, named template so unzip cannot clobber one
@@ -167,9 +168,9 @@ if (verifyAt !== -1) {
     console.log(`verified ${channel}: ${served.length} bytes, identical — ${url}`)
   }
 
-  // A mirror-only failure is not a release failure: only the second copy lags. Say which is
-  // which, and exit with a status rather than a thrown stack so the sentence telling the
-  // operator what to do is the last thing on screen.
+  // A mirror-only failure is not a release failure: only the copy that needs a manual upload
+  // lags. Say which is which, and exit with a status rather than a thrown stack so the
+  // sentence telling the operator what to do is the last thing on screen.
   if (problems.length) {
     console.error(`\n${problems.map((problem) => problem.text).join('\n')}\n`)
     if (problems.some((problem) => !problem.mirror)) {
