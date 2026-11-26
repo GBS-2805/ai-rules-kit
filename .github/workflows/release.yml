@@ -44,11 +44,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          file="artifacts/kit/ai-rules-kit-${TAG#v}.zip"
-          test -f "$file" || { echo "no archive for $TAG"; exit 1; }
+          # The built name carries the version from the tree, not the tag: "v0.2.3" would give
+          # ai-rules-kit-v0.2.3.zip and stripping the v would look for a file that the builder
+          # never writes. Reading the version also makes the tag agree with the tree it tags.
+          version=$(cat starter/drop-in/ARCHIVE-VERSION)
+          file="artifacts/kit/ai-rules-kit-v${version}.zip"
+          test "$TAG" = "v$version" || { echo "tag $TAG does not match ARCHIVE-VERSION $version"; exit 1; }
+          test -f "$file" || { echo "no archive at $file"; exit 1; }
           # A tag push may arrive before any release exists; a release published from the API
           # arrives with one. Either way this ends with the archive attached, and --clobber
           # makes a re-run replace rather than fail.
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "AI rules kit ${TAG#v}" --notes "The AI rules kit, ${TAG#v}. Install: see README.md."
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "AI rules kit $version" --notes "The AI rules kit, $version. Install: see README.md."
           gh release upload "$TAG" "$file" --clobber
           gh release view "$TAG" --json tagName,assets --jq '.tagName, (.assets[] | "\(.name) \(.size) bytes")'
