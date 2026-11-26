@@ -7,9 +7,12 @@ smallest thing, proves it, and tells you what it did not check.
 **[Download the latest release →](https://github.com/GBS-2805/ai-rules-kit/releases/latest)**
 
 That page is the link to hand out: `/releases/latest` always resolves to the newest release,
-and each release carries that version's archive as `ai-rules-kit-v<version>.zip`, where
-`<version>` is [`ARCHIVE-VERSION`](ARCHIVE-VERSION). No version is written into this file, so a
-bump cannot leave it describing the previous release. Scripted:
+and each release carries its own archive as `ai-rules-kit-v<version>.zip`, named for the
+version in the tag that release was cut from. No version is written into this file, so a bump
+cannot leave it naming a file that was never published. The repo's
+[`ARCHIVE-VERSION`](ARCHIVE-VERSION) is the version this tree holds: it moves with the sync
+the next release is cut from, so until that release is published, `/releases/latest` still
+hands out the previous one — complete, correct, and one bump behind. Scripted:
 
 ```sh
 gh release download --repo GBS-2805/ai-rules-kit --pattern '*.zip'
